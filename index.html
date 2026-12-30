@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="pl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zbrodnia w Kamienicy: Tajemnica Arkadii</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonty Google: Playfair Display (Art Deco / nagłówki) oraz Inter (czytelny tekst) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&display=swap" rel="stylesheet" />
+
+  <script>
+    // Konfiguracja Tailwind CSS z obsługą trybu ciemnego opartego na klasie 'dark'
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            deco: {
+              gold: '#D4AF37',
+              'gold-light': '#F3E5AB',
+              'gold-dark': '#997A15',
+              burgundy: '#6E1423',
+              'burgundy-dark': '#4A0D17',
+              emerald: '#1B4332',
+              'emerald-light': '#2D6A4F',
+              cream: '#FAF6EE',
+              'cream-dark': '#EFE7D6',
+              obsidian: '#121010',
+              charcoal: '#1C1919',
+              carddark: '#241F1F',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Płynne przejścia dla motywu i animacje Art Deco */
+    body {
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+    }
+
+    /* Delikatny wzór Art Deco w tle */
+    .deco-pattern-dark {
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(110, 20, 35, 0.14) 0%, transparent 45%),
+        linear-gradient(135deg, rgba(212, 175, 55, 0.03) 25%, transparent 25%),
+        linear-gradient(225deg, rgba(212, 175, 55, 0.03) 25%, transparent 25%);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    .deco-pattern-light {
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(212, 175, 55, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(110, 20, 35, 0.06) 0%, transparent 45%),
+        linear-gradient(135deg, rgba(153, 122, 21, 0.04) 25%, transparent 25%),
+        linear-gradient(225deg, rgba(153, 122, 21, 0.04) 25%, transparent 25%);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    /* Animacje pojawiania się */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(212, 175, 55, 0); }
+    }
+
+    @keyframes recBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .animate-fade-in {
+      animation: fadeInUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .pulse-clue {
+      animation: pulseGold 2.2s infinite;
+    }
+
+    .rec-dot {
+      animation: recBlink 1.4s infinite;
+    }
+
+    /* Złote obramowanie Art Deco */
+    .deco-border {
+      position: relative;
+      border: 1px solid rgba(212, 175, 55, 0.38);
+    }
+
+    .deco-border::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    /* Pasek przewijania */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(212, 175, 55, 0.4);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(212, 175, 55, 0.7);
+    }
+  </style>
+</head>
+<body class="bg-deco-cream text-stone-900 dark:bg-deco-obsidian dark:text-stone-100 deco-pattern-light dark:deco-pattern-dark min-h-screen flex flex-col font-sans antialiased selection:bg-deco-gold selection:text-stone-900">
+
+  <!-- =========================================================
+       TOAST POWIADOMIEŃ (zamiast alert())
+  ========================================================== -->
+  <div id="toast-container" class="fixed top-20 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =========================================================
+       NAGŁÓWEK (STICKY HEADER)
+  ========================================================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-deco-cream/90 dark:bg-deco-obsidian/90 border-b border-deco-gold/30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <!-- Logo & Tytuł -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-deco-burgundy to-deco-burgundy-dark border border-deco-gold/70 flex items-center justify-center shrink-0 shadow-md">
+          <svg class="w-5 h-5 text-deco-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" x2="12" y1="19" y2="22"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-red-500 rec-dot shrink-0"></span>
+            <span class="text-[10px] sm:text-xs uppercase tracking-[0.2em] text-deco-burgundy dark:text-deco-gold font-semibold">Podcast: Zbrodnie w Naszej Kamienicy</span>
+          </div>
+          <h1 class="font-serif font-bold text-base sm:text-xl leading-tight truncate text-stone-900 dark:text-deco-gold-light">
+            Tajemnica Arkadii
+          </h1>
+        </div>
+      </div>
+
+      <!-- Kontrolki (Audio, Motyw, Autor) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Przełącznik muzyki w tle -->
+        <button id="btn-music" type="button" onclick="toggleMusic()"
+          class="p-2 sm:px-3 sm:py-2 rounded-xl border border-deco-gold/40 bg-white/70 dark:bg-deco-carddark hover:border-deco-gold text-xs font-medium flex items-center gap-1.5 transition active:scale-95"
+          title="Włącz/Wyłącz muzykę w tle (Mystery Jazz)">
+          <span id="music-icon" class="text-base leading-none">🎵</span>
+          <span id="music-label" class="hidden md:inline">Muzyka: WYŁ</span>
+        </button>
+
+        <!-- Przełącznik SFX -->
+        <button id="btn-sfx" type="button" onclick="toggleSFX()"
+          class="p-2 sm:px-3 sm:py-2 rounded-xl border border-deco-gold/40 bg-white/70 dark:bg-deco-carddark hover:border-deco-gold text-xs font-medium flex items-center gap-1.5 transition active:scale-95"
+          title="Włącz/Wyłącz efekty dźwiękowe">
+          <span id="sfx-icon" class="text-base leading-none">🔊</span>
+          <span id="sfx-label" class="hidden md:inline">SFX: WŁ</span>
+        </button>
+
+        <!-- Przełącznik motywu Ciemny / Jasny -->
+        <button id="btn-theme" type="button" onclick="toggleTheme()"
+          class="p-2 sm:px-3 sm:py-2 rounded-xl border border-deco-gold/40 bg-white/70 dark:bg-deco-carddark hover:border-deco-gold text-xs font-medium flex items-center gap-1.5 transition active:scale-95"
+          title="Przełącz tryb ciemny / jasny">
+          <span id="theme-icon" class="text-base leading-none">🌙</span>
+          <span id="theme-label" class="hidden lg:inline">Ciemny</span>
+        </button>
+
+        <!-- Przycisk O grze / Autor -->
+        <button type="button" onclick="openAboutModal()"
+          class="p-2 sm:px-3 sm:py-2 rounded-xl border border-deco-gold/50 bg-deco-gold/15 hover:bg-deco-gold/25 text-stone-900 dark:text-deco-gold-light text-xs font-semibold flex items-center gap-1 transition active:scale-95"
+          title="O grze i autorze">
+          <span>ℹ️</span>
+          <span class="hidden sm:inline">Autor</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pasek postępu śledztwa -->
+    <div class="bg-deco-cream-dark/80 dark:bg-deco-charcoal/90 border-t border-deco-gold/20">
+      <div class="max-w-6xl mx-auto px-3 sm:px-6 py-1.5 flex items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2 font-medium text-stone-700 dark:text-stone-300">
+          <span>🔍 Postęp śledztwa:</span>
+          <span id="progress-text" class="font-bold text-deco-burgundy dark:text-deco-gold">0 / 12 dowodów</span>
+        </div>
+        <div class="flex-1 max-w-xs h-2 bg-stone-300 dark:bg-stone-800 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-deco-burgundy via-deco-gold to-deco-emerald-light transition-all duration-500 rounded-full" style="width: 0%"></div>
+        </div>
+        <div class="hidden sm:flex items-center gap-1.5 text-stone-600 dark:text-stone-400">
+          <span>Etap:</span>
+          <span id="stage-badge" class="px-2 py-0.5 rounded-full bg-deco-gold/20 text-stone-900 dark:text-deco-gold-light font-semibold">I. Poszukiwania</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       GŁÓWNA ZAWARTOŚĆ
+  ========================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+    <!-- EKRAN POWITALNY / INTRO -->
+    <section id="view-intro" class="animate-fade-in">
+      <div class="deco-border rounded-3xl overflow-hidden bg-white/85 dark:bg-deco-carddark/95 shadow-2xl">
+        <div class="p-6 sm:p-10 md:p-12 text-center relative">
+          <!-- Ozdobny znak Art Deco -->
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-deco-burgundy/10 dark:bg-deco-burgundy/40 border border-deco-gold/40 text-deco-burgundy dark:text-deco-gold-light text-xs uppercase tracking-[0.22em] font-semibold mb-5">
+            <span>Sezon 1</span>
+            <span>•</span>
+            <span>Odcinek Finałowy</span>
+          </div>
+
+          <h2 class="font-serif font-extrabold text-3xl sm:text-5xl md:text-6xl tracking-tight text-stone-900 dark:text-deco-gold-light mb-4">
+            Zbrodnia w Kamienicy:<br class="hidden sm:inline" />
+            <span class="text-deco-burgundy dark:text-deco-gold italic">Tajemnica Arkadii</span>
+          </h2>
+
+          <p class="max-w-2xl mx-auto text-sm sm:text-base md:text-lg text-stone-700 dark:text-stone-300 leading-relaxed mb-8">
+            W ekskluzywnej, przedwojennej kamienicy <strong>„Arkadia”</strong> doszło do tajemniczej śmierci konesera sztuki i mecenasa, <strong>Artura Kowalskiego</strong> (Apartament 12C). Policja chce szybko zamknąć sprawę jako wypadek, ale Ty i Twój mikrofon macie inne plany.
+          </p>
+
+          <!-- 3 filary gry -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto mb-9 text-left">
+            <div class="p-4 rounded-2xl bg-deco-cream dark:bg-deco-charcoal border border-deco-gold/25">
+              <div class="text-2xl mb-1.5">🏛️</div>
+              <h3 class="font-serif font-bold text-base text-stone-900 dark:text-deco-gold-light">4 Lokacje</h3>
+              <p class="text-xs text-stone-600 dark:text-stone-400 mt-1">Przeszukaj apartament ofiary, portiernię, pralnię oraz taras na dachu.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-deco-cream dark:bg-deco-charcoal border border-deco-gold/25">
+              <div class="text-2xl mb-1.5">🕵️</div>
+              <h3 class="font-serif font-bold text-base text-stone-900 dark:text-deco-gold-light">4 Podejrzanych</h3>
+              <p class="text-xs text-stone-600 dark:text-stone-400 mt-1">Przepytuj sąsiadów o motyw i alibi. Konfrontuj ich ze znalezionymi dowodami.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-deco-cream dark:bg-deco-charcoal border border-deco-gold/25">
+              <div class="text-2xl mb-1.5">🎙️</div>
+              <h3 class="font-serif font-bold text-base text-stone-900 dark:text-deco-gold-light">Finał Podcastu</h3>
+              <p class="text-xs text-stone-600 dark:text-stone-400 mt-1">Wskaż sprawcę, narzędzie zbrodni oraz motyw, aby nagrać hitowy odcinek!</p>
+            </div>
+          </div>
+
+          <!-- Przycisk Start -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button type="button" onclick="startGame()"
+              class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-deco-burgundy to-deco-burgundy-dark hover:from-deco-burgundy-dark hover:to-deco-burgundy text-deco-gold-light font-serif font-bold text-lg border border-deco-gold/70 shadow-xl hover:shadow-deco-gold/20 transition transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-3">
+              <span>🎙️</span>
+              <span>Rozpocznij śledztwo</span>
+            </button>
+            <button type="button" onclick="toggleMusic(); playSFX('click');"
+              class="w-full sm:w-auto px-6 py-4 rounded-2xl border border-deco-gold/50 bg-white/60 dark:bg-deco-charcoal hover:border-deco-gold text-stone-900 dark:text-stone-100 font-semibold text-sm transition active:scale-95 flex items-center justify-center gap-2">
+              <span>🎷</span>
+              <span>Włącz nastrojową muzykę</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GŁÓWNY INTERFEJS GRY (UKRYTY NA START) -->
+    <section id="view-game" class="hidden space-y-6">
+
+      <!-- Nawigacja zakładek (Tabs) -->
+      <nav aria-label="Sekcje gry" class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+        <button type="button" data-tab="locations" onclick="switchTab('locations')"
+          class="tab-btn p-3 rounded-2xl border font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
+          <span class="text-lg">🏛️</span>
+          <span>Lokacje</span>
+        </button>
+        <button type="button" data-tab="suspects" onclick="switchTab('suspects')"
+          class="tab-btn p-3 rounded-2xl border font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
+          <span class="text-lg">🎭</span>
+          <span>Podejrzani</span>
+        </button>
+        <button type="button" data-tab="board" onclick="switchTab('board')"
+          class="tab-btn p-3 rounded-2xl border font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
+          <span class="text-lg">📌</span>
+          <span>Tablica Poszlak</span>
+        </button>
+        <button type="button" data-tab="finale" onclick="switchTab('finale')"
+          class="tab-btn p-3 rounded-2xl border font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95">
+          <span class="text-lg">🎙️</span>
+          <span>Finał / Oskarż</span>
+        </button>
+      </nav>
+
+      <!-- ZAKŁADKA 1: LOKACJE -->
+      <div id="tab-locations" class="tab-panel space-y-5 animate-fade-in">
+        <!-- Wybór lokacji -->
+        <div id="location-selector" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"></div>
+
+        <!-- Aktywna lokacja -->
+        <div id="active-location-card" class="deco-border rounded-3xl bg-white/90 dark:bg-deco-carddark/95 p-5 sm:p-7 shadow-xl"></div>
+      </div>
+
+      <!-- ZAKŁADKA 2: PODEJRZANI -->
+      <div id="tab-suspects" class="tab-panel hidden space-y-5 animate-fade-in">
+        <!-- Wybór podejrzanego -->
+        <div id="suspect-selector" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3"></div>
+
+        <!-- Aktywny podejrzany / przesłuchanie -->
+        <div id="active-suspect-card" class="deco-border rounded-3xl bg-white/90 dark:bg-deco-carddark/95 p-5 sm:p-7 shadow-xl"></div>
+      </div>
+
+      <!-- ZAKŁADKA 3: TABLICA POSZLAK (NOTATNIK) -->
+      <div id="tab-board" class="tab-panel hidden space-y-5 animate-fade-in">
+        <div class="deco-border rounded-3xl bg-white/90 dark:bg-deco-carddark/95 p-5 sm:p-7 shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-deco-gold/25">
+            <div>
+              <h2 class="font-serif font-bold text-2xl text-stone-900 dark:text-deco-gold-light">Tablica Poszlak i Notatnik</h2>
+              <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400">Wszystkie zebrane dowody fizyczne oraz kluczowe zeznania mieszkańców Arkadii.</p>
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-deco-gold/15 border border-deco-gold/40 text-xs font-semibold text-stone-900 dark:text-deco-gold-light shrink-0 text-center">
+              Zebrano: <span id="board-clue-count">0</span> / 12
+            </div>
+          </div>
+
+          <div id="clues-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+          <div class="mt-8 pt-6 border-t border-deco-gold/25">
+            <h3 class="font-serif font-bold text-xl text-stone-900 dark:text-deco-gold-light mb-3 flex items-center gap-2">
+              <span>📝</span>
+              <span>Notatki z przesłuchań</span>
+            </h3>
+            <div id="notes-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZAKŁADKA 4: FINAŁ / OSKARŻENIE -->
+      <div id="tab-finale" class="tab-panel hidden space-y-5 animate-fade-in">
+        <div class="deco-border rounded-3xl bg-white/90 dark:bg-deco-carddark/95 p-5 sm:p-8 shadow-xl">
+          <div id="finale-form-container">
+            <div class="text-center max-w-2xl mx-auto mb-7">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/15 border border-red-500/40 text-red-700 dark:text-red-400 text-xs font-bold uppercase tracking-widest mb-3">
+                <span class="w-2 h-2 rounded-full bg-red-500 rec-dot"></span>
+                <span>Nagranie Finałowego Odcinka</span>
+              </div>
+              <h2 class="font-serif font-bold text-2xl sm:text-4xl text-stone-900 dark:text-deco-gold-light mb-2">Czas na wielkie oskarżenie!</h2>
+              <p class="text-sm text-stone-600 dark:text-stone-400">
+                Miliony słuchaczy czekają na finał podcastu „Zbrodnie w Naszej Kamienicy”. Wskaż sprawcę, narzędzie zbrodni oraz motyw.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-7">
+              <!-- Krok 1: Sprawca -->
+              <div class="p-4 rounded-2xl bg-deco-cream dark:bg-deco-charcoal border border-deco-gold/30">
+                <label class="block font-serif font-bold text-base text-deco-burgundy dark:text-deco-gold mb-2" for="accuse-suspect">
+                  1. Kto zabił Artura Kowalskiego?
+                </label>
+                <select id="accuse-suspect" class="w-full p-3 rounded-xl bg-white dark:bg-deco-carddark border border-deco-gold/40 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-deco-gold">
+                  <option value="">-- Wybierz podejrzanego --</option>
+                  <option value="klara">Klara Nowak (11A – Krytyczka)</option>
+                  <option value="marek">Marek Wiśniewski (12B – Księgowy)</option>
+                  <option value="zofia">Zofia Zielińska (Portierka)</option>
+                  <option value="julian">Julian Bąk (10C – Kucharz)</option>
+                </select>
+              </div>
+
+              <!-- Krok 2: Narzędzie -->
+              <div class="p-4 rounded-2xl bg-deco-cream dark:bg-deco-charcoal border border-deco-gold/30">
+                <label class="block font-serif font-bold text-base text-deco-burgundy dark:text-deco-gold mb-2" for="accuse-weapon">
+                  2. Czym dokonano zbrodni?
+                </label>
+                <select id="accuse-weapon" class="w-full p-3 rounded-xl bg-white dark:bg-deco-carddark border border-deco-gold/40 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-deco-gold">
+                  <option value="">-- Wybierz narzędzie --</option>
+                  <option value="kawa">Zatrute espresso z naparstnicą</option>
+                  <option value="statuetka">Brązowa statuetka Art Deco</option>
+                  <option value="struna">Struna od fortepianu</option>
+                  <option value="wybielacz">Opad wybielacza w pralni</option>
+                </select>
+              </div>
+
+              <!-- Krok 3: Motyw -->
+              <div class="p-4 rounded-2xl bg-deco-cream dark:bg-deco-charcoal border border-deco-gold/30">
+                <label class="block font-serif font-bold text-base text-deco-burgundy dark:text-deco-gold mb-2" for="accuse-motive">
+                  3. Jaki był prawdziwy motyw?
+                </label>
+                <select id="accuse-motive" class="w-full p-3 rounded-xl bg-white dark:bg-deco-carddark border border-deco-gold/40 text-stone-900 dark:text-stone-100 text-sm focus:outline-none focus:ring-2 focus:ring-deco-gold">
+                  <option value="">-- Wybierz motyw --</option>
+                  <option value="falszerstwo">Ukrycie fałszerstwa i malwersacji</option>
+                  <option value="recenzja">Zemsta za złą recenzję sztuki</option>
+                  <option value="eksmisja">Lęk przed eksmisją z kamienicy</option>
+                  <option value="spadek">Walka o prywatny przepis i lokal</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="text-center">
+              <button type="button" onclick="submitAccusation()"
+                class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-deco-burgundy to-deco-burgundy-dark hover:from-deco-burgundy-dark hover:to-deco-burgundy text-deco-gold-light font-serif font-bold text-lg border border-deco-gold/70 shadow-xl transition transform hover:-translate-y-0.5 active:scale-95">
+                🎙️ Ogłoś rozwiązanie na żywo!
+              </button>
+              <p class="text-xs text-stone-500 dark:text-stone-400 mt-3">
+                Wskazówka: zanim oskarżysz, warto zebrać przynajmniej 8–10 poszlak i skonfrontować podejrzanych.
+              </p>
+            </div>
+          </div>
+
+          <!-- Wynik finału (po oskarżeniu) -->
+          <div id="finale-result-container" class="hidden animate-fade-in"></div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- =========================================================
+       STOPKA Z INFORMACJĄ O AUTORZE
+  ========================================================== -->
+  <footer class="mt-auto border-t border-deco-gold/25 bg-deco-cream-dark/80 dark:bg-deco-charcoal/90">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-700 dark:text-stone-400">
+      <div class="flex items-center gap-2">
+        <span class="font-serif font-bold text-deco-burgundy dark:text-deco-gold">Tajemnica Arkadii</span>
+        <span>•</span>
+        <span>Gra detektywistyczna inspirowana stylem „Only Murders in the Building”</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span>Autor:</span>
+        <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener noreferrer"
+          class="font-semibold text-deco-burgundy dark:text-deco-gold hover:underline inline-flex items-center gap-1">
+          <span>Damian Kita</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MODAL: O GRZE / AUTOR
+  ========================================================== -->
+  <div id="about-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="deco-border w-full max-w-md rounded-3xl bg-deco-cream dark:bg-deco-carddark p-6 sm:p-7 shadow-2xl animate-fade-in">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <span class="text-[10px] uppercase tracking-[0.2em] text-deco-burgundy dark:text-deco-gold font-bold">Informacje</span>
+          <h3 class="font-serif font-bold text-2xl text-stone-900 dark:text-deco-gold-light">O grze & Autorze</h3>
+        </div>
+        <button type="button" onclick="closeAboutModal()"
+          class="w-9 h-9 rounded-xl border border-deco-gold/40 flex items-center justify-center text-stone-700 dark:text-stone-300 hover:bg-deco-gold/20 transition">
+          ✕
+        </button>
+      </div>
+
+      <p class="text-sm text-stone-700 dark:text-stone-300 leading-relaxed mb-4">
+        <strong>„Zbrodnia w Kamienicy: Tajemnica Arkadii”</strong> to responsywna gra detektywistyczna z proceduralną muzyką mystery-jazz generowaną na żywo w przeglądarce (Web Audio API).
+      </p>
+
+      <div class="p-4 rounded-2xl bg-white/80 dark:bg-deco-charcoal border border-deco-gold/30 mb-5">
+        <div class="text-xs uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-1">Autor projektu</div>
+        <div class="font-serif font-bold text-xl text-stone-900 dark:text-deco-gold-light">Damian Kita</div>
+        <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener noreferrer"
+          class="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-deco-burgundy hover:bg-deco-burgundy-dark text-deco-gold-light text-xs font-semibold transition">
+          <span>https://linktr.ee/kitadamian</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="resetGame()"
+          class="px-4 py-2.5 rounded-xl border border-red-500/40 text-red-700 dark:text-red-400 hover:bg-red-500/10 text-xs font-semibold transition">
+          ↺ Zacznij od nowa
+        </button>
+        <button type="button" onclick="closeAboutModal()"
+          class="px-5 py-2.5 rounded-xl bg-deco-gold text-stone-950 font-semibold text-xs hover:bg-deco-gold-light transition">
+          Zamknij
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LOGIKA GRY + WEB AUDIO API (MUZYKA & SFX)
+  ========================================================== -->
+  <script>
+    // =========================================================
+    // 1. DANE FABULARNE GRY
+    // =========================================================
+    const SOLUTION = {
+      suspect: 'marek',
+      weapon: 'kawa',
+      motive: 'falszerstwo'
+    };
+
+    const LOCATIONS = [
+      {
+        id: 'apt12c',
+        name: 'Apartament 12C',
+        subtitle: 'Miejsce zbrodni • Artur Kowalski',
+        icon: '🛋️',
+        desc: 'Luksusowy salon pełen obrazów Art Deco i zapachu drogiej kawy. Na dywanie leży przewrócona filiżanka z porcelany.',
+        objects: [
+          {
+            id: 'clue_coffee',
+            icon: '☕',
+            label: 'Rozlana filiżanka espresso',
+            clueTitle: 'Filiżanka z gorzkim osadem',
+            clueText: 'W rozlanym espresso wyczuwalny jest ostry, migdałowo-ziołowy zapach. To najprawdopodobniej wyciąg z naparstnicy.'
+          },
+          {
+            id: 'clue_watch',
+            icon: '⌚',
+            label: 'Pęknięty zegarek kieszonkowy',
+            clueTitle: 'Zatrzymany zegarek (21:14)',
+            clueText: 'Złoty zegarek Artura pękł podczas szamotaniny i zatrzymał się dokładnie o 21:14.'
+          },
+          {
+            id: 'clue_ledger',
+            icon: '📒',
+            label: 'Notatnik za obrazem',
+            clueTitle: 'Ukryta księga audytu',
+            clueText: 'Artur zaznaczył na czerwono braki w rachunkach kamienicy na kwotę 420 000 zł. Przy kwocie widnieją inicjały: „M.W.”.'
+          }
+        ]
+      },
+      {
+        id: 'lobby',
+        name: 'Lobby i Portiernia',
+        subtitle: 'Wejście główne • Monitoring',
+        icon: '🛎️',
+        desc: 'Marmurowa posadzka, złote windy i stare biurko portierki. W powietrzu unosi się dźwięk tykającego zegara wahadłowego.',
+        objects: [
+          {
+            id: 'clue_cctv',
+            icon: '📹',
+            label: 'Rejestrator monitoringu',
+            clueTitle: 'Nagranie z windy (21:05)',
+            clueText: 'O 21:05 Marek Wiśniewski (12B) wszedł na 12. piętro z tacą, na której stały dwie filiżanki espresso.'
+          },
+          {
+            id: 'clue_logbook',
+            icon: '📖',
+            label: 'Księga gości i dostaw',
+            clueTitle: 'Paczka z laboratorium',
+            clueText: 'Tydzień temu do mieszkania 12B dostarczono przesyłkę z etykietą „Ekstrakty botaniczne – toksyczne”.'
+          },
+          {
+            id: 'clue_key',
+            icon: '🗝️',
+            label: 'Haczyk na klucze zapasowe',
+            clueTitle: 'Brakujący klucz do piwnicy',
+            clueText: 'Klucz zapasowy do pralni i składziku ogrodowego jest jeszcze lekko ciepły – ktoś niedawno go odkładał.'
+          }
+        ]
+      },
+      {
+        id: 'laundry',
+        name: 'Pralnia w piwnicy',
+        subtitle: 'Poziom -1 • Półmrok',
+        icon: '🧺',
+        desc: 'Stare, huczące pralki i rząd drewnianych szafek lokatorskich. Pachnie mydłem, wilgocią i świeżo zmieloną kawą.',
+        objects: [
+          {
+            id: 'clue_gloves',
+            icon: '🧤',
+            label: 'Kosz na śmieci',
+            clueTitle: 'Wyrzucone rękawiczki',
+            clueText: 'W koszu leżą lateksowe rękawiczki ubrudzone ciemnym fusowym osadem i czerwoną farbą renowacyjną.'
+          },
+          {
+            id: 'clue_receipt',
+            icon: '🧾',
+            label: 'Kieszeń w roboczym fartuchu',
+            clueTitle: 'Paragon za naparstnicę',
+            clueText: 'Paragon z małej zielarni na nazwisko „M. Wiśniewski” – zakupiono suszoną naparstnicę purpurową.'
+          },
+          {
+            id: 'clue_letter',
+            icon: '✉️',
+            label: 'Nadpalona koperta',
+            clueTitle: 'Groźba ujawnienia fałszerstw',
+            clueText: 'Koperta zaadresowana do Artura: „Jeśli pokażesz księgi policji, nie wyjdziesz z Arkadii żywy.”'
+          }
+        ]
+      },
+      {
+        id: 'roof',
+        name: 'Taras na dachu',
+        subtitle: 'Ostatnie piętro • Widok na miasto',
+        icon: '🌃',
+        desc: 'Zimny wiatr, girlandy ciepłych żarówek i donice z ziołami. Idealne miejsce na tajną rozmowę albo pozbycie się dowodu.',
+        objects: [
+          {
+            id: 'clue_pot',
+            icon: '🌿',
+            label: 'Donica z ziołami',
+            clueTitle: 'Pusta fiolka w ziemi',
+            clueText: 'W donicy ukryto pustą szklaną fiolkę z resztkami przezroczystego płynu o zapachu naparstnicy.'
+          },
+          {
+            id: 'clue_glass',
+            icon: '🥂',
+            label: 'Stolik w rogu tarasu',
+            clueTitle: 'Notatka z recenzją',
+            clueText: 'Klara Nowak zostawiła szkic swojej nowej recenzji – była na tarasie od 20:50 do 21:30 i paliła papierosa.'
+          },
+          {
+            id: 'clue_shoeprint',
+            icon: '👞',
+            label: 'Ślad przy włazie',
+            clueTitle: 'Odcisk buta rozmiar 43',
+            clueText: 'W mokrej ziemi odbił się elegancki męski but marki noszonej wyłącznie przez księgowego Marka (12B).'
+          }
+        ]
+      }
+    ];
+
+    const SUSPECTS = [
+      {
+        id: 'klara',
+        name: 'Klara Nowak',
+        role: 'Krytyczka teatralna • 11A',
+        icon: '🎭',
+        accent: 'from-purple-900/40 to-deco-burgundy/40',
+        intro: '„Słodki Boże, znowu ktoś nagrywa podcast? Jeśli już musicie, to mówcie głośno – mam słaby dzień.”',
+        motive: 'Artur publicznie skrytykował jej recenzję i wycofał dotację na festiwal teatralny.',
+        alibi: '„Od 20:50 do 21:30 byłam na tarasie na dachu. Pisałam felieton i paliłam papierosy.”',
+        confrontEvidence: 'clue_glass',
+        confrontReply: '„Widzieliście moją notatkę z tarasu? No tak, czyli macie dowód, że nie schodziłam do 12C. A przy okazji – widziałam Marka wbiegającego po schodach z czerwoną twarzą!”',
+        note: 'Klara ma mocne alibi (szkic recenzji na tarasie). Widziała zdenerwowanego Marka.'
+      },
+      {
+        id: 'marek',
+        name: 'Marek Wiśniewski',
+        role: 'Księgowy & kolekcjoner winyli • 12B',
+        icon: '👓',
+        accent: 'from-deco-emerald/50 to-stone-900/60',
+        intro: '„Ja... słucham jazzu i pilnuję rachunków. Nie lubię, jak ktoś wtyka nos w nie swoje księgi.”',
+        motive: '„W żadnym wypadku nie miałem powodu! Byliśmy tylko sąsiadami...” (unika wzroku).',
+        alibi: '„O 21:14 siedziałem u siebie w 12B i słuchałem płyty Billa Evansa. Nikogo nie odwiedzałem.”',
+        confrontEvidence: 'clue_ledger',
+        confrontReply: '„To... to pomyłka! Tak, brakowało 420 000 zł, ale miałem to oddać zanim Artur poszedłby na policję! Nie chciałem... to była tylko chwila słabości przy kawie...”',
+        note: 'Marek kłamał w sprawie alibi (kamera o 21:05) i przyznał się do malwersacji na 420 tys. zł!'
+      },
+      {
+        id: 'zofia',
+        name: 'Zofia Zielińska',
+        role: 'Energiczna portierka • Parter',
+        icon: '🛎️',
+        accent: 'from-amber-900/40 to-stone-900/60',
+        intro: '„W tej kamienicy nic się nie dzieje bez mojej wiedzy! No... może poza tym jednym razem.”',
+        motive: '„Artur obiecał podwyżkę, ale zawsze dawał mi tylko stare katalogi z wystaw.”',
+        alibi: '„Cały wieczór siedziałam przy biurku i oglądałam teleturniej. Tylko na minutę wyszłam do toalety.”',
+        confrontEvidence: 'clue_cctv',
+        confrontReply: '„Ach, ta kamera! Rzeczywiście Marek przechodził z tacą kawy i mówił, że idzie pogodzić się z Arturem. Nie wiedziałam, że to będzie ostatnia kawa...”',
+        note: 'Zofia potwierdza, że Marek niósł kawę do apartamentu 12C tuż przed 21:14.'
+      },
+      {
+        id: 'julian',
+        name: 'Julian Bąk',
+        role: 'Ambitny kucharz • 10C',
+        icon: '👨‍🍳',
+        accent: 'from-red-950/50 to-stone-900/60',
+        intro: '„Jeśli podejrzewasz kucharza o truciznę, to obrażasz mój talent! Ja szanuję składniki.”',
+        motive: '„Artur nie chciał wynająć mi lokalu na parterze pod moje bistro. Byłem wściekły, przyznaję.”',
+        alibi: '„O 21:14 piekłem tartę i rozmawiałem przez telefon z dostawcą trufli.”',
+        confrontEvidence: 'clue_coffee',
+        confrontReply: '„Naparstnica w espresso? Jako kucharz powiem jedno: to amatorska robota. Zapach był tak mocny, że tylko ktoś zdesperowany albo księgowy mógłby tego nie wyczuć!”',
+        note: 'Julian wyklucza użycie kuchennego przepisu – truciznę podano w ekspresowej kawie.'
+      }
+    ];
+
+    // =========================================================
+    // 2. STAN GRY
+    // =========================================================
+    let state = {
+      foundClues: [],         // tablica ID poszlak
+      unlockedNotes: [],      // tablica ID podejrzanych, z którymi skonfrontowano dowód
+      activeTab: 'locations',
+      activeLocation: 'apt12c',
+      activeSuspect: 'klara',
+      musicEnabled: false,
+      sfxEnabled: true
+    };
+
+    const TOTAL_CLUES = LOCATIONS.reduce((sum, loc) => sum + loc.objects.length, 0);
+
+    // =========================================================
+    // 3. WEB AUDIO API (PROCEDURALNY MYSTERY JAZZ & SFX)
+    // =========================================================
+    let audioCtx = null;
+    let musicInterval = null;
+    let stepIndex = 0;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Prosta linia mystery-jazz (bass + wibrafon)
+    const bassNotes = [110, 110, 130.81, 123.47, 98, 98, 110, 146.83]; // A2, C3, B2, G2, D3
+    const vibeNotes = [440, 523.25, 493.88, 392, 440, 659.25, 587.33, 523.25];
+
+    function playJazzStep() {
+      if (!audioCtx || !state.musicEnabled) return;
+      const now = audioCtx.currentTime;
+
+      // Kontrabas (miękki trójkąt)
+      const bassOsc = audioCtx.createOscillator();
+      const bassGain = audioCtx.createGain();
+      bassOsc.type = 'triangle';
+      bassOsc.frequency.setValueAtTime(bassNotes[stepIndex % bassNotes.length], now);
+      bassGain.gain.setValueAtTime(0.001, now);
+      bassGain.gain.exponentialRampToValueAtTime(0.09, now + 0.04);
+      bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      bassOsc.connect(bassGain);
+      bassGain.connect(audioCtx.destination);
+      bassOsc.start(now);
+      bassOsc.stop(now + 0.6);
+
+      // Wibrafon / pianino (delikatna sinusoida co drugi takt)
+      if (stepIndex % 2 === 0 || stepIndex % 5 === 0) {
+        const vibeOsc = audioCtx.createOscillator();
+        const vibeGain = audioCtx.createGain();
+        vibeOsc.type = 'sine';
+        const note = vibeNotes[stepIndex % vibeNotes.length];
+        vibeOsc.frequency.setValueAtTime(note, now + 0.12);
+        vibeGain.gain.setValueAtTime(0.001, now + 0.12);
+        vibeGain.gain.exponentialRampToValueAtTime(0.035, now + 0.16);
+        vibeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+        vibeOsc.connect(vibeGain);
+        vibeGain.connect(audioCtx.destination);
+        vibeOsc.start(now + 0.12);
+        vibeOsc.stop(now + 0.95);
+      }
+
+      stepIndex++;
+    }
+
+    function toggleMusic() {
+      initAudio();
+      state.musicEnabled = !state.musicEnabled;
+      const icon = document.getElementById('music-icon');
+      const label = document.getElementById('music-label');
+
+      if (state.musicEnabled) {
+        icon.textContent = '🎶';
+        label.textContent = 'Muzyka: WŁ';
+        playJazzStep();
+        musicInterval = setInterval(playJazzStep, 620);
+        showToast('🎷 Włączono nastrojową muzykę mystery-jazz.', 'info');
+      } else {
+        icon.textContent = '🎵';
+        label.textContent = 'Muzyka: WYŁ';
+        if (musicInterval) {
+          clearInterval(musicInterval);
+          musicInterval = null;
+        }
+        showToast('🔇 Muzyka w tle została wyciszona.', 'info');
+      }
+    }
+
+    function toggleSFX() {
+      state.sfxEnabled = !state.sfxEnabled;
+      document.getElementById('sfx-icon').textContent = state.sfxEnabled ? '🔊' : '🔇';
+      document.getElementById('sfx-label').textContent = state.sfxEnabled ? 'SFX: WŁ' : 'SFX: WYŁ';
+      if (state.sfxEnabled) playSFX('click');
+    }
+
+    function playSFX(type) {
+      if (!state.sfxEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(300, now + 0.06);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } else if (type === 'clue') {
+        // Dźwięk odkrycia poszlaki (dwutonowy dzwonek)
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(587.33, now); // D5
+        osc.frequency.setValueAtTime(880, now + 0.1); // A5
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.start(now);
+        osc.stop(now + 0.46);
+      } else if (type === 'page') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.linearRampToValueAtTime(480, now + 0.08);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      } else if (type === 'win') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.12);
+        osc.frequency.setValueAtTime(783.99, now + 0.24);
+        osc.frequency.setValueAtTime(1046.5, now + 0.36);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        osc.start(now);
+        osc.stop(now + 0.82);
+      } else if (type === 'error') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.linearRampToValueAtTime(135, now + 0.25);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      }
+    }
+
+    // =========================================================
+    // 4. MOTYW CIEMNY / JASNY (LOCALSTORAGE)
+    // =========================================================
+    function applyTheme(isDark) {
+      const html = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      const label = document.getElementById('theme-label');
+
+      if (isDark) {
+        html.classList.add('dark');
+        icon.textContent = '🌙';
+        label.textContent = 'Ciemny';
+      } else {
+        html.classList.remove('dark');
+        icon.textContent = '☀️';
+        label.textContent = 'Jasny';
+      }
+      localStorage.setItem('arkadia_theme', isDark ? 'dark' : 'light');
+    }
+
+    function toggleTheme() {
+      playSFX('click');
+      const currentlyDark = document.documentElement.classList.contains('dark');
+      applyTheme(!currentlyDark);
+    }
+
+    // =========================================================
+    // 5. POWIADOMIENIA TOAST & MODAL
+    // =========================================================
+    function showToast(message, type = 'gold') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        gold: 'bg-deco-burgundy text-deco-gold-light border-deco-gold',
+        success: 'bg-deco-emerald text-emerald-50 border-emerald-400',
+        info: 'bg-stone-900/95 text-stone-100 border-deco-gold/60',
+        error: 'bg-red-900/95 text-red-50 border-red-400'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium animate-fade-in ${colors[type] || colors.gold}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.35s ease';
+        setTimeout(() => el.remove(), 360);
+      }, 3200);
+    }
+
+    function openAboutModal() {
+      playSFX('click');
+      const m = document.getElementById('about-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeAboutModal() {
+      playSFX('click');
+      const m = document.getElementById('about-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // =========================================================
+    // 6. NAWIGACJA I RENDEROWANIE
+    // =========================================================
+    function startGame() {
+      initAudio();
+      playSFX('clue');
+      document.getElementById('view-intro').classList.add('hidden');
+      document.getElementById('view-game').classList.remove('hidden');
+      switchTab('locations');
+      updateProgress();
+      showToast('🎙️ Nagrywanie rozpoczęte! Przeszukaj Apartament 12C.', 'gold');
+    }
+
+    function resetGame() {
+      playSFX('click');
+      state.foundClues = [];
+      state.unlockedNotes = [];
+      state.activeLocation = 'apt12c';
+      state.activeSuspect = 'klara';
+      document.getElementById('finale-form-container').classList.remove('hidden');
+      document.getElementById('finale-result-container').classList.add('hidden');
+      document.getElementById('accuse-suspect').value = '';
+      document.getElementById('accuse-weapon').value = '';
+      document.getElementById('accuse-motive').value = '';
+      closeAboutModal();
+      updateProgress();
+      switchTab('locations');
+      showToast('↺ Rozpoczęto nowe śledztwo w kamienicy Arkadia.', 'info');
+    }
+
+    function switchTab(tabName) {
+      playSFX('page');
+      state.activeTab = tabName;
+
+      // Style przycisków zakładek
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        if (active) {
+          btn.className = 'tab-btn p-3 rounded-2xl border border-deco-gold bg-deco-burgundy text-deco-gold-light font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md transition active:scale-95';
+        } else {
+          btn.className = 'tab-btn p-3 rounded-2xl border border-deco-gold/30 bg-white/75 dark:bg-deco-carddark text-stone-700 dark:text-stone-300 hover:border-deco-gold font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition active:scale-95';
+        }
+      });
+
+      // Pokaż odpowiedni panel
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      if (tabName === 'locations') renderLocations();
+      if (tabName === 'suspects') renderSuspects();
+      if (tabName === 'board') renderBoard();
+    }
+
+    function updateProgress() {
+      const count = state.foundClues.length;
+      const pct = Math.round((count / TOTAL_CLUES) * 100);
+      document.getElementById('progress-text').textContent = `${count} / ${TOTAL_CLUES} dowodów`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('board-clue-count').textContent = count;
+
+      const stage = document.getElementById('stage-badge');
+      if (count < 4) {
+        stage.textContent = 'I. Poszukiwania';
+      } else if (count < 8) {
+        stage.textContent = 'II. Przesłuchania';
+      } else {
+        stage.textContent = 'III. Gotowy na finał';
+      }
+    }
+
+    // --- LOKACJE ---
+    function renderLocations() {
+      const selector = document.getElementById('location-selector');
+      selector.innerHTML = LOCATIONS.map(loc => {
+        const isActive = loc.id === state.activeLocation;
+        const foundInLoc = loc.objects.filter(o => state.foundClues.includes(o.id)).length;
+        return `
+          <button type="button" onclick="selectLocation('${loc.id}')"
+            class="p-3 rounded-2xl border text-left transition active:scale-95 ${
+              isActive
+                ? 'border-deco-gold bg-deco-gold/15 dark:bg-deco-burgundy/40 shadow-md'
+                : 'border-deco-gold/25 bg-white/70 dark:bg-deco-charcoal hover:border-deco-gold/60'
+            }">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xl">${loc.icon}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                foundInLoc === loc.objects.length
+                  ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-deco-gold/20 text-stone-800 dark:text-deco-gold-light'
+              }">${foundInLoc}/${loc.objects.length}</span>
+            </div>
+            <div class="font-serif font-bold text-sm text-stone-900 dark:text-deco-gold-light truncate">${loc.name}</div>
+            <div class="text-[11px] text-stone-500 dark:text-stone-400 truncate">${loc.subtitle}</div>
+          </button>
+        `;
+      }).join('');
+
+      const loc = LOCATIONS.find(l => l.id === state.activeLocation);
+      const card = document.getElementById('active-location-card');
+      card.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 pb-4 mb-5 border-b border-deco-gold/25">
+          <div class="w-14 h-14 rounded-2xl bg-deco-burgundy/15 dark:bg-deco-burgundy/40 border border-deco-gold/40 flex items-center justify-center text-3xl shrink-0">
+            ${loc.icon}
+          </div>
+          <div>
+            <h2 class="font-serif font-bold text-2xl sm:text-3xl text-stone-900 dark:text-deco-gold-light">${loc.name}</h2>
+            <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400">${loc.desc}</p>
+          </div>
+        </div>
+
+        <p class="text-xs uppercase tracking-widest font-bold text-deco-burgundy dark:text-deco-gold mb-3">
+          Kliknij obiekt, aby zbadać go bliżej:
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          ${loc.objects.map(obj => {
+            const found = state.foundClues.includes(obj.id);
+            return `
+              <button type="button" onclick="inspectObject('${obj.id}')"
+                class="p-5 rounded-2xl border text-left transition transform hover:-translate-y-0.5 active:scale-95 ${
+                  found
+                    ? 'border-emerald-500/50 bg-emerald-500/10 dark:bg-emerald-950/30'
+                    : 'border-deco-gold/40 bg-deco-cream dark:bg-deco-charcoal pulse-clue hover:border-deco-gold'
+                }">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-3xl">${obj.icon}</span>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                    found
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-deco-gold text-stone-950'
+                  }">${found ? 'Zbadano ✓' : 'Zbadaj'}</span>
+                </div>
+                <div class="font-serif font-bold text-base text-stone-900 dark:text-deco-gold-light mb-1">${obj.label}</div>
+                <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
+                  ${found ? obj.clueText : 'Kliknij, aby zebrać potencjalną poszlakę do podcastu.'}
+                </p>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function selectLocation(id) {
+      playSFX('click');
+      state.activeLocation = id;
+      renderLocations();
+    }
+
+    function inspectObject(clueId) {
+      let foundObj = null;
+      for (const loc of LOCATIONS) {
+        const match = loc.objects.find(o => o.id === clueId);
+        if (match) foundObj = match;
+      }
+      if (!foundObj) return;
+
+      if (!state.foundClues.includes(clueId)) {
+        state.foundClues.push(clueId);
+        playSFX('clue');
+        showToast(`🔍 Odkryto poszlakę: ${foundObj.clueTitle}!`, 'gold');
+        updateProgress();
+      } else {
+        playSFX('click');
+        showToast(`ℹ️ ${foundObj.clueTitle}: już zapisano w notatniku.`, 'info');
+      }
+      renderLocations();
+    }
+
+    // --- PODEJRZANI ---
+    function renderSuspects() {
+      const selector = document.getElementById('suspect-selector');
+      selector.innerHTML = SUSPECTS.map(s => {
+        const isActive = s.id === state.activeSuspect;
+        const confronted = state.unlockedNotes.includes(s.id);
+        return `
+          <button type="button" onclick="selectSuspect('${s.id}')"
+            class="p-3 rounded-2xl border text-left transition active:scale-95 ${
+              isActive
+                ? 'border-deco-gold bg-deco-gold/15 dark:bg-deco-burgundy/40 shadow-md'
+                : 'border-deco-gold/25 bg-white/70 dark:bg-deco-charcoal hover:border-deco-gold/60'
+            }">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-2xl">${s.icon}</span>
+              ${confronted ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">Zeznanie ✓</span>' : ''}
+            </div>
+            <div class="font-serif font-bold text-sm text-stone-900 dark:text-deco-gold-light truncate">${s.name}</div>
+            <div class="text-[11px] text-stone-500 dark:text-stone-400 truncate">${s.role}</div>
+          </button>
+        `;
+      }).join('');
+
+      const s = SUSPECTS.find(x => x.id === state.activeSuspect);
+      const hasEvidence = state.foundClues.includes(s.confrontEvidence);
+      const confronted = state.unlockedNotes.includes(s.id);
+
+      const card = document.getElementById('active-suspect-card');
+      card.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4 pb-5 mb-5 border-b border-deco-gold/25">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br ${s.accent} border border-deco-gold/50 flex items-center justify-center text-4xl shrink-0 shadow-inner">
+            ${s.icon}
+          </div>
+          <div>
+            <h2 class="font-serif font-bold text-2xl sm:text-3xl text-stone-900 dark:text-deco-gold-light">${s.name}</h2>
+            <p class="text-xs sm:text-sm font-medium text-deco-burgundy dark:text-deco-gold">${s.role}</p>
+            <p class="text-sm italic text-stone-700 dark:text-stone-300 mt-1">${s.intro}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+          <div class="p-4 rounded-2xl bg-deco-cream dark:bg-deco-charcoal border border-deco-gold/25">
+            <h4 class="text-xs uppercase tracking-wider font-bold text-deco-burgundy dark:text-deco-gold mb-1.5">Pytanie o motyw</h4>
+            <p class="text-sm text-stone-800 dark:text-stone-200 leading-relaxed">${s.motive}</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-deco-cream dark:bg-deco-charcoal border border-deco-gold/25">
+            <h4 class="text-xs uppercase tracking-wider font-bold text-deco-burgundy dark:text-deco-gold mb-1.5">Pytanie o alibi (21:14)</h4>
+            <p class="text-sm text-stone-800 dark:text-stone-200 leading-relaxed">${s.alibi}</p>
+          </div>
+        </div>
+
+        <div class="p-5 rounded-2xl border ${confronted ? 'border-emerald-500/50 bg-emerald-500/10 dark:bg-emerald-950/30' : 'border-deco-gold/40 bg-deco-gold/10 dark:bg-deco-burgundy/20'}">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h4 class="font-serif font-bold text-lg text-stone-900 dark:text-deco-gold-light">Konfrontacja z dowodem</h4>
+              <p class="text-xs text-stone-600 dark:text-stone-300 mt-0.5">
+                ${confronted
+                  ? 'Podejrzany został już skonfrontowany. Notatka trafiła na Twoją Tablicę Poszlak.'
+                  : hasEvidence
+                    ? 'Masz w notatniku kluczowy dowód! Możesz teraz przycisnąć podejrzanego.'
+                    : 'Znajdź odpowiednią poszlakę w kamienicy, aby odblokować konfrontację.'}
+              </p>
+            </div>
+            ${confronted ? '' : `
+              <button type="button" onclick="confrontSuspect('${s.id}')"
+                class="px-5 py-3 rounded-xl font-semibold text-xs sm:text-sm shrink-0 transition active:scale-95 ${
+                  hasEvidence
+                    ? 'bg-deco-burgundy hover:bg-deco-burgundy-dark text-deco-gold-light border border-deco-gold/60 shadow-md'
+                    : 'bg-stone-300 dark:bg-stone-700 text-stone-500 dark:text-stone-400 cursor-not-allowed'
+                }">
+                ${hasEvidence ? '⚡ Przedstaw dowód!' : '🔒 Brakuje dowodu'}
+              </button>
+            `}
+          </div>
+          ${confronted ? `
+            <div class="mt-4 pt-3 border-t border-emerald-500/30 text-sm italic text-stone-800 dark:text-emerald-100 leading-relaxed">
+              ${s.confrontReply}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function selectSuspect(id) {
+      playSFX('click');
+      state.activeSuspect = id;
+      renderSuspects();
+    }
+
+    function confrontSuspect(suspectId) {
+      const s = SUSPECTS.find(x => x.id === suspectId);
+      if (!s) return;
+      if (!state.foundClues.includes(s.confrontEvidence)) {
+        playSFX('error');
+        showToast('Najpierw znajdź odpowiedni dowód w lokacjach!', 'error');
+        return;
+      }
+      if (!state.unlockedNotes.includes(suspectId)) {
+        state.unlockedNotes.push(suspectId);
+        playSFX('clue');
+        showToast(`🎙️ Przełomowe zeznanie: ${s.name}!`, 'success');
+      }
+      renderSuspects();
+    }
+
+    // --- TABLICA POSZLAK ---
+    function renderBoard() {
+      const grid = document.getElementById('clues-grid');
+      const collected = [];
+
+      LOCATIONS.forEach(loc => {
+        loc.objects.forEach(obj => {
+          if (state.foundClues.includes(obj.id)) {
+            collected.push({ ...obj, locName: loc.name });
+          }
+        });
+      });
+
+      if (collected.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full p-8 text-center rounded-2xl border border-dashed border-deco-gold/40 text-stone-500 dark:text-stone-400 text-sm">
+            Twoja tablica jest jeszcze pusta. Przejdź do zakładki <strong>Lokacje</strong> i zbadaj Apartament 12C.
+          </div>
+        `;
+      } else {
+        grid.innerHTML = collected.map(c => `
+          <div class="p-4 rounded-2xl bg-deco-cream dark:bg-deco-charcoal border border-deco-gold/35 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-2xl">${c.icon}</span>
+              <span class="text-[10px] uppercase tracking-wider font-bold text-deco-burgundy dark:text-deco-gold">${c.locName}</span>
+            </div>
+            <h4 class="font-serif font-bold text-base text-stone-900 dark:text-deco-gold-light mb-1">${c.clueTitle}</h4>
+            <p class="text-xs text-stone-700 dark:text-stone-300 leading-relaxed">${c.clueText}</p>
+          </div>
+        `).join('');
+      }
+
+      const notesList = document.getElementById('notes-list');
+      if (state.unlockedNotes.length === 0) {
+        notesList.innerHTML = `
+          <div class="col-span-full p-5 rounded-2xl border border-dashed border-deco-gold/30 text-stone-500 dark:text-stone-400 text-xs text-center">
+            Brak zapisanych przełomowych zeznań. Skonfrontuj podejrzanych w zakładce <strong>Podejrzani</strong>.
+          </div>
+        `;
+      } else {
+        notesList.innerHTML = state.unlockedNotes.map(sid => {
+          const s = SUSPECTS.find(x => x.id === sid);
+          return `
+            <div class="p-4 rounded-2xl bg-emerald-500/10 dark:bg-emerald-950/30 border border-emerald-500/40">
+              <div class="font-serif font-bold text-sm text-stone-900 dark:text-emerald-200 mb-1">${s.icon} ${s.name}</div>
+              <p class="text-xs text-stone-700 dark:text-stone-300">${s.note}</p>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // --- FINAŁ / OSKARŻENIE ---
+    function submitAccusation() {
+      const suspect = document.getElementById('accuse-suspect').value;
+      const weapon = document.getElementById('accuse-weapon').value;
+      const motive = document.getElementById('accuse-motive').value;
+
+      if (!suspect || !weapon || !motive) {
+        playSFX('error');
+        showToast('Wybierz sprawcę, narzędzie oraz motyw przed nagraniem finału!', 'error');
+        return;
+      }
+
+      let score = 0;
+      if (suspect === SOLUTION.suspect) score++;
+      if (weapon === SOLUTION.weapon) score++;
+      if (motive === SOLUTION.motive) score++;
+
+      document.getElementById('finale-form-container').classList.add('hidden');
+      const res = document.getElementById('finale-result-container');
+      res.classList.remove('hidden');
+
+      if (score === 3) {
+        playSFX('win');
+        res.innerHTML = `
+          <div class="text-center max-w-2xl mx-auto">
+            <div class="text-6xl mb-4">🏆</div>
+            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold uppercase tracking-widest mb-3">
+              Sprawa Rozwiązana • 3/3 Trafienia
+            </div>
+            <h2 class="font-serif font-bold text-3xl sm:text-4xl text-stone-900 dark:text-deco-gold-light mb-3">
+              Podcast #1 w kraju!
+            </h2>
+            <p class="text-sm sm:text-base text-stone-700 dark:text-stone-300 leading-relaxed mb-6">
+              Bezbłędnie zdemaskowałeś <strong>Marka Wiśniewskiego (12B)</strong>! Księgowy otruł Artura Kowalskiego <strong>espresso z naparstnicą</strong>, aby ukryć <strong>malwersację na 420 000 zł</strong>. Policja zatrzymała go przy wyjściu z windy, a Twój odcinek pobił rekord odsłuchań!
+            </p>
+            <div class="p-4 rounded-2xl bg-deco-cream dark:bg-deco-charcoal border border-deco-gold/30 mb-6 text-left">
+              <div class="text-xs font-bold uppercase tracking-wider text-deco-burgundy dark:text-deco-gold mb-1">⭐⭐⭐⭐⭐ Recenzja słuchaczy</div>
+              <p class="text-xs sm:text-sm italic text-stone-700 dark:text-stone-300">
+                „Niesamowite śledztwo! Napięcie jak w najlepszym serialu. Czekamy na drugi sezon z Arkadii!”
+              </p>
+            </div>
+            <button type="button" onclick="resetGame()"
+              class="px-8 py-3.5 rounded-2xl bg-deco-gold text-stone-950 font-serif font-bold text-base hover:bg-deco-gold-light transition shadow-lg">
+              ↺ Zagraj ponownie
+            </button>
+          </div>
+        `;
+      } else {
+        playSFX('error');
+        res.innerHTML = `
+          <div class="text-center max-w-2xl mx-auto">
+            <div class="text-6xl mb-4">🎙️</div>
+            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-500/20 border border-amber-500/50 text-amber-800 dark:text-amber-300 text-xs font-bold uppercase tracking-widest mb-3">
+              Częściowe rozwiązanie • ${score}/3 Trafienia
+            </div>
+            <h2 class="font-serif font-bold text-3xl text-stone-900 dark:text-deco-gold-light mb-3">
+              Prawdziwy sprawca wymknął się z nagrania!
+            </h2>
+            <p class="text-sm text-stone-700 dark:text-stone-300 leading-relaxed mb-6">
+              Nie wszystkie elementy układanki się zgadzają. Wróć do lokacji, zbierz więcej poszlak i spróbuj ponownie nagrać finałowy odcinek – słuchacze zasługują na pełną prawdę!
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center gap-3">
+              <button type="button" onclick="backToFinaleForm()"
+                class="px-6 py-3.5 rounded-2xl bg-deco-burgundy text-deco-gold-light font-semibold text-sm border border-deco-gold/50 hover:bg-deco-burgundy-dark transition">
+                ← Popraw oskarżenie
+              </button>
+              <button type="button" onclick="resetGame()"
+                class="px-6 py-3.5 rounded-2xl border border-deco-gold/40 text-stone-800 dark:text-stone-200 font-semibold text-sm hover:bg-deco-gold/15 transition">
+                ↺ Zacznij od nowa
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function backToFinaleForm() {
+      playSFX('click');
+      document.getElementById('finale-result-container').classList.add('hidden');
+      document.getElementById('finale-form-container').classList.remove('hidden');
+    }
+
+    // =========================================================
+    // 7. INICJALIZACJA PO ZAŁADOWANIU STRONY
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('arkadia_theme');
+      if (savedTheme === 'light') {
+        applyTheme(false);
+      } else {
+        applyTheme(true); // domyślnie tryb ciemny
+      }
+    });
+  </script>
+</body>
+</html>
